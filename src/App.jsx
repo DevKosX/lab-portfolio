@@ -234,7 +234,8 @@ const App = () => {
     message: ''
   });
 
-  const [ping, setPing] = useState(34); 
+  const [ping, setPing] = useState(34);
+  const [githubLines, setGithubLines] = useState("45k");
 
   // Simulation Ping Réseau Live
   useEffect(() => {
@@ -242,6 +243,48 @@ const App = () => {
       const newPing = Math.floor(Math.random() * (80 - 20 + 1)) + 20;
       setPing(newPing);
     }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Récupération stats GitHub en direct
+  useEffect(() => {
+    const fetchGitHubStats = async () => {
+      try {
+        // Récupérer tous les repos publics
+        const reposResponse = await fetch('https://api.github.com/users/DevKosX/repos?per_page=100');
+        if (!reposResponse.ok) throw new Error('Erreur API GitHub');
+        const repos = await reposResponse.json();
+
+        let totalLines = 0;
+
+        // Pour chaque repo, récupérer les stats de langage
+        for (const repo of repos) {
+          try {
+            const langResponse = await fetch(`https://api.github.com/repos/DevKosX/${repo.name}/languages`);
+            if (langResponse.ok) {
+              const languages = await langResponse.json();
+              // Additionner les bytes de chaque langage
+              const repoLines = Object.values(languages).reduce((acc, bytes) => acc + bytes, 0);
+              totalLines += repoLines;
+            }
+          } catch (err) {
+            console.error(`Erreur pour ${repo.name}:`, err);
+          }
+        }
+
+        // Convertir en nombre de lignes (approximation ajustée)
+        const estimatedLines = Math.round(totalLines / 4700);
+        setGithubLines(estimatedLines > 1000 ? `${(estimatedLines / 1000).toFixed(0)}k` : estimatedLines.toString());
+
+      } catch (error) {
+        console.error('Erreur récupération GitHub:', error);
+        // Garder la valeur par défaut en cas d'erreur
+      }
+    };
+
+    fetchGitHubStats();
+    // Rafraîchir toutes les heures
+    const interval = setInterval(fetchGitHubStats, 3600000);
     return () => clearInterval(interval);
   }, []);
 
@@ -399,19 +442,45 @@ const App = () => {
   // --- PROJETS ---
   const projects = [
     {
-      id: 1,
+      id: 14,
       title: "Tingo",
+      category: "Personnel",
       desc: "App de découverte d'activités en Égypte avec recommandations personnalisées.",
       longDesc: "Application mobile de découverte d'activités touristiques en Égypte. Système de recommandations intelligent basé sur la ville, le groupe et les préférences utilisateur. Navigation responsive avec header desktop et bottom nav mobile.",
       features: ["Recommandations personnalisées", "Navigation responsive", "Favoris localStorage", "Tri algorithmique multi-critères"],
       tags: ["React", "localStorage", "REST API", "Pagination"],
-      image: "/images/tingo.jpg",
+      image: "/images/tingo1.webp",
       github: "https://github.com/DevKosX/Tingo",
       icon: <MapPin className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 2,
+      id: 13,
+      title: "Nav Seine",
+      category: "Rémunéré",
+      desc: "Application majeure de surveillance et gestion de courses de drones sur la Seine.",
+      longDesc: "Application centrale qui fonctionne en synergie avec FluviTrack. Elle reçoit les courses avec points A/B et trajectoires via WebSockets.io, donne l'autorisation finale au drone de démarrer sa course, et surveille en temps réel le bon déroulement sur la Seine. Diffuse un live de la course avec flux normal ou thermique et intègre des annotations d'objets réalisées avec des datasets LabelImg entraînés pour l'IA de la caméra.",
+      features: ["Communication WebSockets.io", "Live streaming multi-flux (normal/thermique)", "IA caméra avec annotations LabelImg", "Autorisation et surveillance de courses", "Intégration FluviTrack"],
+      tags: ["React", "Node.js", "WebSockets", "IA"],
+      image: "/images/navseine.jpeg",
+      github: null,
+      icon: <Monitor className="w-10 h-10 text-teal-400" />
+    },
+    {
+      id: 12,
+      title: "FluviTrack",
+      category: "Rémunéré",
+      desc: "Application de planification de trajectoire pour drone naval avec optimisation de waypoints.",
+      longDesc: "Application web single-page pour planifier la trajectoire d'un drone naval. L'interface permet de placer un point de départ (A) et d'arrivée (B), puis d'ajouter des waypoints intermédiaires à l'infini. Un algorithme intelligent relie les points de manière optimale : si un point est plus proche d'un point non consécutif, la connexion s'adapte automatiquement. Une fois la trajectoire validée et nommée, elle peut être envoyée au système de surveillance.",
+      features: ["Carte plein écran interactive", "Algorithme d'optimisation de trajectoire", "Machine d'états 4 étapes", "Suppression dynamique de waypoints", "Validation et nommage d'itinéraires"],
+      tags: ["React", "Vite", "TypeScript", "Tailwind CSS"],
+      image: "/images/fluvitrack.jpeg",
+      github: null,
+      icon: <Waves className="w-10 h-10 text-teal-400" />
+    },
+    {
+      id: 11,
       title: "Frigo Recette",
+      category: "Universitaire",
       desc: "Application intelligente qui génère des recettes basées sur le contenu de votre frigo.",
       longDesc: "Face au gaspillage alimentaire, j'ai conçu cette solution mobile en Dart/Flutter. L'application croise votre stock réel avec une base de données culinaire. Le défi technique résidait dans l'optimisation des requêtes SQLite locales pour garantir une fluidité parfaite hors ligne.",
       features: ["Algorithme anti-gaspillage", "Mode Hors-ligne (SQLite)", "UX optimisée mobile", "Scan d'ingrédients"],
@@ -421,8 +490,9 @@ const App = () => {
       icon: <Database className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 3,
+      id: 10,
       title: "Find My Word",
+      category: "Universitaire",
       desc: "Jeu interactif de devinette de mots en temps réel.",
       longDesc: "Projet Swing/Java démontrant une robustesse logicielle via une approche TDD stricte avec JUnit. Chaque interaction est testée pour garantir zéro bug. Un code ludique mais industriel.",
       features: ["Architecture modulaire", "Tests > 90%", "Algo de dictionnaire", "Swing GUI"],
@@ -432,8 +502,9 @@ const App = () => {
       icon: <Terminal className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 4,
+      id: 9,
       title: "POC Redis VS Mongo",
+      category: "Universitaire",
       desc: "Comparaison de performance NoSQL sur une simulation type 'Uber Eats'.",
       longDesc: "Benchmark technique pour départager Redis et MongoDB sur du tracking GPS temps réel. Simulation de milliers d'écritures pour analyser latence et débit.",
       features: ["Benchmark performance", "Analyse chiffrée", "Docker Microservices", "Charge lourde"],
@@ -443,8 +514,9 @@ const App = () => {
       icon: <Server className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 5,
+      id: 8,
       title: "France Academy",
+      category: "Personnel",
       desc: "Plateforme de gestion des formations et utilisateurs.",
       longDesc: "App web d'envergure sous Laravel. Gestion de rôles complexes (Admin, Prof, Élève) et relations de données imbriquées. Architecture MVC stricte et sécurisée.",
       features: ["Sécurité & ACL", "MVC scalable", "Base de données complexe", "Responsive"],
@@ -454,8 +526,9 @@ const App = () => {
       icon: <Globe className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 6,
+      id: 7,
       title: "Stagelys",
+      category: "Universitaire",
       desc: "ERP de gestion des stages universitaires.",
       longDesc: "Digitalisation complète du processus de stage : conventions, signatures, rapports. Analyse fine des processus métiers de l'université.",
       features: ["Digitalisation métier", "PDF dynamique", "Notifications", "Dashboard stats"],
@@ -465,8 +538,9 @@ const App = () => {
       icon: <Database className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 7, 
+      id: 6,
       title: "Jeu du Fakir",
+      category: "Personnel",
       desc: "Simulation Planche de Galton (Hackathon).",
       longDesc: "Projet Hackathon 24h. Simulation visuelle de probabilités mathématiques. Travail d'équipe sous haute pression. Visualisation des distributions normales.",
       features: ["Développement Agile", "Travail d'équipe", "Visualisation Données", "Algorithmes Probabilistes"],
@@ -476,8 +550,9 @@ const App = () => {
       icon: <Code2 className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 8,
+      id: 5,
       title: "Calculatrice Objet",
+      category: "Universitaire",
       desc: "Calculatrice architecturée en Pattern Command (POO).",
       longDesc: "Étude de cas POO. Utilisation du pattern Command pour encapsuler les opérations, rendant le code extensible sans toucher au cœur.",
       features: ["Pattern Command", "Découplage", "Gestion erreurs", "Extensible"],
@@ -487,8 +562,9 @@ const App = () => {
       icon: <Calculator className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 9,
+      id: 4,
       title: "Observatoire Juvisy",
+      category: "Universitaire",
       desc: "Recueil de besoins et analyse technique.",
       longDesc: "Mission de consulting. Traduction des besoins opérationnels en spécifications techniques (UML, User Stories) pour la refonte du SI.",
       features: ["Ingénierie exigences", "UML avancé", "Interviews", "Maquettage"],
@@ -498,8 +574,9 @@ const App = () => {
       icon: <Terminal className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 10,
+      id: 3,
       title: "Bootage RPi SSD",
+      category: "Universitaire",
       desc: "Config bas niveau Raspberry Pi sur SSD.",
       longDesc: "Administration système. Contournement des limitations carte SD pour boot sur SSD. Maîtrise kernel Linux, fstab et permissions.",
       features: ["SysAdmin Linux", "Hardware", "Bash", "Storage"],
@@ -509,8 +586,9 @@ const App = () => {
       icon: <Cpu className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 11,
+      id: 2,
       title: "BDD Freedom",
+      category: "Universitaire",
       desc: "Conception Base de Données Merise & SQL.",
       longDesc: "Conception de A à Z d'une BDD complexe. Méthode Merise pour l'intégrité. Implémentation PostgreSQL avec procédures stockées.",
       features: ["MCD/MLD", "SQL Avancé", "Intégrité", "Procédures"],
@@ -520,8 +598,9 @@ const App = () => {
       icon: <Database className="w-10 h-10 text-teal-400" />
     },
     {
-      id: 12,
+      id: 1,
       title: "Santa Claus Algo",
+      category: "Universitaire",
       desc: "Optimisation de trajet (Voyageur de Commerce).",
       longDesc: "Défi algorithmique Python. Résolution du problème du voyageur de commerce à grande échelle via heuristiques et théorie des graphes.",
       features: ["Théorie Graphes", "Optimisation", "Data Structures"],
@@ -628,10 +707,10 @@ const App = () => {
   
   // --- STATS TECHNIQUES "HARD SKILLS" (8 items) ---
   const stats = [ 
-    { label: "Projets", value: "15+", icon: <Briefcase className="w-5 h-5 text-teal-500"/> }, 
+    { label: "Projets", value: "14+", icon: <Briefcase className="w-5 h-5 text-teal-500"/> }, 
     { label: "Architecture MVC/MVVM", value: "80%", icon: <Workflow className="w-5 h-5 text-orange-400"/> },
     { label: "Années Exp.", value: "3", icon: <Star className="w-5 h-5 text-yellow-400"/> }, 
-    { label: "Lignes de Code", value: "45k", icon: <FileCode className="w-5 h-5 text-emerald-500"/> }, 
+    { label: "Lignes de Code", value: githubLines, icon: <FileCode className="w-5 h-5 text-emerald-500"/> }, 
     { label: "Technologies", value: "20+", icon: <Layers className="w-5 h-5 text-blue-400"/> }, 
     { label: "Commits Git", value: "350+", icon: <GitCommit className="w-5 h-5 text-pink-400"/> }, 
     // NOUVELLES STATS TECHNIQUES
@@ -1084,6 +1163,20 @@ const App = () => {
                     </div>
                     <h2 className={`text-3xl font-bold ${themeClasses.text}`}>{selectedProject.title}</h2>
                   </div>
+                  {selectedProject.category && (
+                    <div className="flex items-center gap-2">
+                      {selectedProject.category === 'Rémunéré' && <Briefcase className="w-4 h-4 text-green-400" />}
+                      {selectedProject.category === 'Personnel' && <Sparkles className="w-4 h-4 text-purple-400" />}
+                      {selectedProject.category === 'Universitaire' && <GraduationCap className="w-4 h-4 text-blue-400" />}
+                      <span className={`text-sm font-medium px-3 py-1 rounded-full ${
+                        selectedProject.category === 'Rémunéré' ? 'bg-green-500/20 text-green-400 border border-green-500/30' :
+                        selectedProject.category === 'Personnel' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                        'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                      }`}>
+                        {selectedProject.category}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1191,6 +1284,17 @@ const App = () => {
                   </div>
                   <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
                     <h3 className="text-2xl font-bold text-white mb-2">{item.title}</h3>
+                    {item.category && (
+                      <div className="mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                        <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                          item.category === 'Rémunéré' ? 'bg-green-500/30 text-green-300 border border-green-500/50' :
+                          item.category === 'Personnel' ? 'bg-purple-500/30 text-purple-300 border border-purple-500/50' :
+                          'bg-blue-500/30 text-blue-300 border border-blue-500/50'
+                        }`}>
+                          {item.category}
+                        </span>
+                      </div>
+                    )}
                     <p className="text-gray-300 text-sm line-clamp-2 mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">{item.desc}</p>
                     <div className="flex flex-wrap gap-2 mb-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
                       {item.tags.slice(0, 3).map((tag, i) => (
