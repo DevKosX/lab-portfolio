@@ -802,7 +802,7 @@ const App = () => {
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-cyan-500 to-teal-600 animate-gradient-x">Kosbar</span>
               </motion.h1>
               <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className={`${themeClasses.textMuted} text-xl mb-8 max-w-lg leading-relaxed h-16 font-light`}>
-                 <Typewriter text={["Spécialisé en Java, React & DevOps.", "Recherche alternance Big Data/Cyber Sécurité 2026/27."]} /></motion.div>
+                 <Typewriter text={["Spécialisé en Java, React & DevOps.", "Recherche CDI/CDD en informatique."]} /></motion.div>
               <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }} className="flex flex-col sm:flex-row gap-6">
                 <a href="#projets" className={`px-8 py-4 font-bold rounded-full transition-all text-center flex items-center justify-center gap-2 hover:scale-105 active:scale-95 shadow-xl shadow-teal-500/20 ${isDarkMode ? 'bg-white text-black hover:bg-gray-200' : 'bg-black text-white hover:bg-gray-800'}`}>
                     Explorer <ArrowRight className="w-4 h-4" />
@@ -929,7 +929,7 @@ const App = () => {
               {[
                   { icon: <GraduationCap />, title: "Formation Académique", text: "Diplômé de BUT Informatique avec un parcours axé sur l'architecture logicielle, l'algorithmique complexe et les bases de données." },
                   { icon: <BrainCircuit />, title: "Vision technique", text: "Je détiens une polyvalence au niveaud du backend avec des langages comme (Java, PHP, Postgres) & Frontend (React, Tailwind). J'ai aussi une approche dédié sur la qualité de mon code avec les méthodes (Clean Code, SOLID) et l'UX." },
-                  { icon: <Rocket />, title: "Mission Actuelle", text: "À la recherche d'un contrat d'alternance de 3 ans pour école d'ingénieur." }
+                  { icon: <Rocket />, title: "Mission Actuelle", text: "À la recherche d'un CDI ou CDD en informatique." }
               ].map((item, idx) => (
                   <motion.div 
                     key={idx}
@@ -1593,7 +1593,7 @@ const App = () => {
                      </div>
                      <div className="flex items-start gap-4">
                         <div className="p-3 bg-blue-500/10 rounded-lg text-blue-500 mt-1"><Briefcase className="w-6 h-6" /></div>
-                        <div><p className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-1">Statut Actuel</p><div className="flex items-center gap-2"><span className="relative flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-500 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span></span><p className={`text-xl font-medium ${themeClasses.text}`}>En recherche d'alternance</p></div></div>
+                        <div><p className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-1">Statut Actuel</p><div className="flex items-center gap-2"><span className="relative flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-500 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span></span><p className={`text-xl font-medium ${themeClasses.text}`}>En recherche de CDI/CDD</p></div></div>
                      </div>
                      <div className="flex items-start gap-4">
                         <div className="p-3 bg-emerald-500/10 rounded-lg text-emerald-500 mt-1"><Activity className="w-6 h-6" /></div>
