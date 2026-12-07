@@ -443,7 +443,7 @@ const App = () => {
   const projects = [
     {
       id: 14,
-      title: "Tingo",
+      title: "Rehlati",
       category: "Personnel",
       desc: "App de découverte d'activités en Égypte avec recommandations personnalisées.",
       longDesc: "Application mobile de découverte d'activités touristiques en Égypte. Système de recommandations intelligent basé sur la ville, le groupe et les préférences utilisateur. Navigation responsive avec header desktop et bottom nav mobile.",
